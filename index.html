@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EduRank — Website Xếp loại học lực</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --text:#0f172a;
+      --muted:#6b7280;
+      --card:#ffffff;
+      --border:#e5e7eb;
+      --navy:#1F3C88;
+      --accent:#F4C430;
+      --danger:#dc2626;
+      --ok:#16a34a;
+      --shadow: 0 10px 25px rgba(2,6,23,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:linear-gradient(180deg, rgba(31,60,136,.07), rgba(244,196,48,.06) 55%, rgba(255,255,255,1) 100%);
+      min-height:100vh;
+    }
+    a{color:inherit}
+    .container{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius);
+      background:rgba(255,255,255,.85);backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+      position:sticky;top:12px;z-index:5;
+    }
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{
+      width:38px;height:38px;border-radius:14px;
+      background:conic-gradient(from 180deg, var(--navy), var(--accent));
+      box-shadow:0 10px 18px rgba(31,60,136,.18);
+    }
+    .brand h1{font-size:16px;margin:0;line-height:1.1}
+    .brand p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+    .actions{display:flex;gap:10px;align-items:center}
+    .chip{
+      font-size:12px;padding:6px 10px;border-radius:999px;
+      border:1px solid var(--border);background:#fff;
+    }
+
+    .grid{
+      display:grid;grid-template-columns: 1.05fr .95fr;gap:16px;margin-top:16px;
+    }
+    @media (max-width: 920px){
+      .grid{grid-template-columns:1fr}
+      .topbar{position:relative;top:0}
+    }
+
+    .card{
+      background:rgba(255,255,255,.92);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      padding:16px;
+    }
+    .card h2{margin:0 0 6px;font-size:16px}
+    .card .sub{margin:0 0 14px;color:var(--muted);font-size:13px}
+
+    .form{
+      display:grid;grid-template-columns: repeat(2, minmax(0,1fr));gap:12px;
+    }
+    @media (max-width: 520px){ .form{grid-template-columns:1fr} }
+
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field label{font-size:13px;color:#111827}
+    .row{display:flex;gap:8px;align-items:center}
+    input[type="number"]{
+      width:100%;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      outline:none;
+      background:#fff;
+      font-size:14px;
+    }
+    input[type="number"]:focus{border-color: rgba(31,60,136,.55); box-shadow:0 0 0 3px rgba(31,60,136,.12)}
+    .hint{font-size:12px;color:var(--muted)}
+    .err{font-size:12px;color:var(--danger);display:none}
+    .err.show{display:block}
+
+    .controls{
+      margin-top:12px;
+      display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    }
+    .leftctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .toggle{
+      display:flex;align-items:center;gap:10px;
+      padding:10px 12px;border-radius:16px;border:1px solid var(--border);background:#fff;
+      font-size:13px;
+    }
+    .toggle input{accent-color: var(--navy)}
+    .btn{
+      cursor:pointer;
+      border:1px solid var(--border);
+      background:#fff;
+      padding:10px 12px;
+      border-radius:16px;
+      font-weight:600;
+      font-size:13px;
+      transition: transform .04s ease, box-shadow .15s ease, background .15s ease;
+      user-select:none;
+    }
+    .btn:active{transform: scale(.98)}
+    .btn.primary{
+      border-color: rgba(31,60,136,.25);
+      background: linear-gradient(135deg, rgba(31,60,136,.12), rgba(244,196,48,.12));
+    }
+    .btn.primary:hover{box-shadow:0 10px 18px rgba(31,60,136,.14)}
+    .btn.danger{border-color: rgba(220,38,38,.28); background:rgba(220,38,38,.06)}
+    .btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+
+    .resultTop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .big{font-size:28px;margin:0}
+    .badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 10px;border-radius:999px;
+      font-weight:700;font-size:12px;
+      border:1px solid var(--border);
+      background:#fff;
+    }
+    .badge.good{border-color: rgba(22,163,74,.25); background: rgba(22,163,74,.08); color:#065f46}
+    .badge.mid{border-color: rgba(31,60,136,.20); background: rgba(31,60,136,.08); color: var(--navy)}
+    .badge.low{border-color: rgba(220,38,38,.22); background: rgba(220,38,38,.08); color:#7f1d1d}
+
+    .progress{
+      margin-top:12px;
+      width:100%;
+      height:12px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(2,6,23,.03);
+      overflow:hidden;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--navy), var(--accent));
+      border-radius:999px;
+      transition: width .35s ease;
+    }
+    .kpi{
+      display:grid;grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:10px;margin-top:12px;
+    }
+    @media (max-width:520px){ .kpi{grid-template-columns:1fr} }
+    .kpi .box{
+      border:1px dashed rgba(31,60,136,.25);
+      background: rgba(31,60,136,.04);
+      border-radius:16px;
+      padding:10px 12px;
+    }
+    .kpi .t{font-size:12px;color:var(--muted);margin:0}
+    .kpi .v{font-size:14px;font-weight:700;margin:4px 0 0}
+
+    .table{
+      margin-top:12px;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#fff;
+    }
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px;text-align:left}
+    th{background:rgba(2,6,23,.03);font-size:12px;color:#334155}
+    tr:last-child td{border-bottom:none}
+    .lowRow td{background:rgba(220,38,38,.05)}
+    .goodRow td{background:rgba(22,163,74,.06)}
+
+    .chart{
+      margin-top:12px;border:1px solid var(--border);border-radius:16px;background:#fff;padding:12px;
+    }
+    canvas{width:100%;height:210px}
+
+    .history{
+      margin-top:12px;display:flex;flex-direction:column;gap:8px;
+    }
+    .hisItem{
+      border:1px solid var(--border);background:#fff;border-radius:16px;padding:10px 12px;
+      display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    }
+    .hisItem .meta{display:flex;flex-direction:column;gap:2px}
+    .hisItem .meta .time{font-size:12px;color:var(--muted)}
+    .hisItem .meta .sum{font-size:13px;font-weight:700}
+    .hisItem .pill{font-size:12px;border:1px solid var(--border);padding:6px 10px;border-radius:999px;background:#fff}
+    .footer{
+      margin-top:18px;color:var(--muted);font-size:12px;text-align:center
+    }
+
+    /* Export overlay */
+    #exportToast{
+      position:fixed;left:50%;transform:translateX(-50%);
+      bottom:18px;
+      background:rgba(15,23,42,.92);color:#fff;
+      padding:10px 12px;border-radius:14px;
+      font-size:12px;display:none;z-index:20;
+    }
+    #exportToast.show{display:block}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>EduRank — Xếp loại học lực</h1>
+          <p>Nhập điểm → bấm tính → ra TB, xếp loại, và gợi ý cải thiện (responsive).</p>
+        </div>
+      </div>
+      <div class="actions">
+        <span class="chip" id="chipMode">Hệ số: Toán/Văn x2</span>
+        <button class="btn" id="btnDemo" title="Điền thử dữ liệu mẫu">Demo</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1) Nhập điểm các môn</h2>
+        <p class="sub">Điểm hợp lệ: <b>0 → 10</b>. Nếu nhập sai, mình sẽ báo ngay và khóa nút “Tính”.</p>
+
+        <div class="form" id="formFields"></div>
+
+        <div class="controls">
+          <div class="leftctl">
+            <label class="toggle" title="Bật/tắt hệ số Toán/Văn x2">
+              <input type="checkbox" id="toggleWeight" checked />
+              <span>Dùng hệ số (Toán/Văn x2)</span>
+            </label>
+
+            <button class="btn danger" id="btnReset">Xóa hết</button>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" id="btnExport" disabled>Xuất kết quả</button>
+            <button class="btn primary" id="btnCalc" disabled>Tính kết quả</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="resultCard">
+        <h2>2) Kết quả</h2>
+        <p class="sub">Sau khi tính, web sẽ hiện điểm trung bình, xếp loại và gợi ý cải thiện.</p>
+
+        <div id="resultWrap">
+          <div class="resultTop">
+            <div>
+              <p class="hint" style="margin:0 0 6px">Điểm trung bình</p>
+              <p class="big" id="avgText">—</p>
+            </div>
+            <div>
+              <p class="hint" style="margin:0 0 6px">Xếp loại</p>
+              <span class="badge mid" id="rankBadge">Chưa tính</span>
+            </div>
+          </div>
+
+          <div class="progress" aria-label="Thanh tiến độ điểm trung bình">
+            <div class="bar" id="avgBar"></div>
+          </div>
+
+          <div class="kpi">
+            <div class="box">
+              <p class="t">Môn thấp nhất</p>
+              <p class="v" id="minSubj">—</p>
+            </div>
+            <div class="box">
+              <p class="t">Môn cao nhất</p>
+              <p class="v" id="maxSubj">—</p>
+            </div>
+            <div class="box">
+              <p class="t">Gợi ý cải thiện</p>
+              <p class="v" id="tipText">Nhập điểm rồi bấm tính nha.</p>
+            </div>
+          </div>
+
+          <div class="table" aria-label="Bảng điểm">
+            <table>
+              <thead>
+                <tr>
+                  <th>Môn</th>
+                  <th>Điểm</th>
+                  <th>Đánh dấu</th>
+                </tr>
+              </thead>
+              <tbody id="scoreTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="chart">
+            <div class="row" style="justify-content:space-between">
+              <div>
+                <b>Biểu đồ điểm từng môn</b>
+                <div class="hint">Cột cao hơn = điểm cao hơn.</div>
+              </div>
+              <div class="hint" id="chartHint"></div>
+            </div>
+            <canvas id="chart" width="900" height="320"></canvas>
+          </div>
+
+          <div style="margin-top:14px">
+            <div class="row" style="justify-content:space-between;align-items:flex-end;gap:10px">
+              <div>
+                <b>Lịch sử (5 lần gần nhất)</b>
+                <div class="hint">Lưu ngay trên máy (LocalStorage), mở lại vẫn còn.</div>
+              </div>
+              <button class="btn danger" id="btnClearHistory">Xóa lịch sử</button>
+            </div>
+            <div class="history" id="historyList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Tip: Bạn có thể chỉnh rule xếp loại trong phần <b>RULES</b> ở JS. Không cần internet vẫn chạy.
+    </div>
+  </div>
+
+  <div id="exportToast">Đã xuất ảnh kết quả ✅</div>
+
+  <script>
+    // ====== CONFIG ======
+    const SUBJECTS = [
+      { key:"toan", label:"Toán", weight:2 },
+      { key:"van", label:"Ngữ văn", weight:2 },
+      { key:"anh", label:"Tiếng Anh", weight:1 },
+      { key:"ly", label:"Vật lý", weight:1 },
+      { key:"hoa", label:"Hóa học", weight:1 },
+      { key:"sinh", label:"Sinh học", weight:1 },
+      { key:"su", label:"Lịch sử", weight:1 },
+      { key:"dia", label:"Địa lý", weight:1 },
+    ];
+
+    // RULES: bạn có thể đổi cho hợp trường/đề bài
+    const RULES = {
+      gioi: { avgMin: 8.0, minEach: 6.5 },
+      kha:  { avgMin: 6.5, minEach: 5.0 },
+      // còn lại: Trung bình
+    };
+
+    const HISTORY_KEY = "edurank_history_v1";
+
+    // ====== DOM ======
+    const formFields = document.getElementById("formFields");
+    const btnCalc = document.getElementById("btnCalc");
+    const btnReset = document.getElementById("btnReset");
+    const btnDemo = document.getElementById("btnDemo");
+    const btnExport = document.getElementById("btnExport");
+    const toggleWeight = document.getElementById("toggleWeight");
+    const chipMode = document.getElementById("chipMode");
+
+    const avgText = document.getElementById("avgText");
+    const rankBadge = document.getElementById("rankBadge");
+    const avgBar = document.getElementById("avgBar");
+    const minSubj = document.getElementById("minSubj");
+    const maxSubj = document.getElementById("maxSubj");
+    const tipText = document.getElementById("tipText");
+    const scoreTbody = document.getElementById("scoreTbody");
+    const chartCanvas = document.getElementById("chart");
+    const chartHint = document.getElementById("chartHint");
+    const historyList = document.getElementById("historyList");
+    const btnClearHistory = document.getElementById("btnClearHistory");
+    const exportToast = document.getElementById("exportToast");
+
+    const ctx = chartCanvas.getContext("2d");
+
+    // ====== STATE ======
+    const state = {
+      useWeight: true,
+      values: {}, // key -> number or null
+      errors: {}, // key -> string or null
+      lastResult: null,
+    };
+
+    // ====== HELPERS ======
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    function isValidScore(v){
+      return Number.isFinite(v) && v >= 0 && v <= 10;
+    }
+
+    function fmt(n){
+      return (Math.round(n * 100) / 100).toFixed(2);
+    }
+
+    function nowLabel(){
+      const d = new Date();
+      const pad = (x)=> String(x).padStart(2,"0");
+      return `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+    }
+
+    function showToast(){
+      exportToast.classList.add("show");
+      setTimeout(()=>exportToast.classList.remove("show"), 1400);
+    }
+
+    // ====== UI BUILD ======
+    function buildForm(){
+      formFields.innerHTML = "";
+      SUBJECTS.forEach(s=>{
+        const wrap = document.createElement("div");
+        wrap.className = "field";
+        wrap.innerHTML = `
+          <label for="in_${s.key}">${s.label}</label>
+          <input id="in_${s.key}" type="number" inputmode="decimal" min="0" max="10" step="0.1" placeholder="0 - 10" />
+          <div class="hint">Gợi ý: 7.5, 8.0, 9.25...</div>
+          <div class="err" id="err_${s.key}">Lỗi</div>
+        `;
+        formFields.appendChild(wrap);
+
+        const inp = wrap.querySelector("input");
+        inp.addEventListener("input", ()=> onInput(s.key, inp.value));
+        inp.addEventListener("blur", ()=> onInput(s.key, inp.value, true));
+      });
+    }
+
+    function setModeLabel(){
+      chipMode.textContent = state.useWeight ? "Hệ số: Toán/Văn x2" : "Hệ số: đồng đều";
+    }
+
+    function setButtonState(){
+      const anyError = Object.values(state.errors).some(Boolean);
+      const allFilled = SUBJECTS.every(s => isValidScore(state.values[s.key]));
+      btnCalc.disabled = anyError || !allFilled;
+      btnExport.disabled = !state.lastResult;
+    }
+
+    function setError(key, message){
+      state.errors[key] = message || null;
+      const el = document.getElementById("err_"+key);
+      if(!el) return;
+      if(message){
+        el.textContent = message;
+        el.classList.add("show");
+      }else{
+        el.classList.remove("show");
+      }
+      setButtonState();
+    }
+
+    function onInput(key, raw, isBlur=false){
+      // Allow empty while typing; but mark error on blur
+      if(raw === "" || raw === null || raw === undefined){
+        state.values[key] = null;
+        setError(key, isBlur ? "Bạn chưa nhập điểm môn này." : null);
+        return;
+      }
+      const v = Number(raw);
+      state.values[key] = v;
+
+      if(!Number.isFinite(v)){
+        setError(key, "Chỉ nhập số thôi nha.");
+        return;
+      }
+      if(v < 0 || v > 10){
+        setError(key, "Điểm phải nằm trong 0–10.");
+        return;
+      }
+      setError(key, null);
+    }
+
+    // ====== CALC ======
+    function calc(){
+      const items = SUBJECTS.map(s=>{
+        const score = Number(state.values[s.key]);
+        const w = state.useWeight ? s.weight : 1;
+        return { ...s, score, w };
+      });
+
+      const sumW = items.reduce((a,b)=>a+b.w,0);
+      const sum = items.reduce((a,b)=>a + b.score * b.w, 0);
+      const avg = sum / sumW;
+
+      const minItem = items.reduce((m,x)=> x.score < m.score ? x : m, items[0]);
+      const maxItem = items.reduce((m,x)=> x.score > m.score ? x : m, items[0]);
+
+      // Rank
+      let rank = "Trung bình";
+      if(avg >= RULES.gioi.avgMin && items.every(x=>x.score >= RULES.gioi.minEach)) rank = "Giỏi";
+      else if(avg >= RULES.kha.avgMin && items.every(x=>x.score >= RULES.kha.minEach)) rank = "Khá";
+
+      // Tip: pick 2 lowest
+      const sorted = [...items].sort((a,b)=>a.score-b.score);
+      const low1 = sorted[0], low2 = sorted[1];
+      const tips = [
+        `Môn ${low1.label} đang thấp, thử học 20 phút/ngày + làm 10 câu trắc nghiệm.`,
+        `Môn ${low2.label} cũng cần cứu: ôn lại kiến thức nền rồi luyện đề theo chủ đề.`
+      ];
+
+      return { items, avg, rank, minItem, maxItem, tips, time: nowLabel(), useWeight: state.useWeight };
+    }
+
+    // ====== RENDER ======
+    function renderResult(res){
+      state.lastResult = res;
+
+      avgText.textContent = fmt(res.avg);
+      const pct = clamp((res.avg / 10) * 100, 0, 100);
+      avgBar.style.width = pct + "%";
+
+      // badge
+      rankBadge.className = "badge";
+      if(res.rank === "Giỏi") rankBadge.classList.add("good");
+      else if(res.rank === "Khá") rankBadge.classList.add("mid");
+      else rankBadge.classList.add("low");
+      rankBadge.textContent = res.rank;
+
+      minSubj.textContent = `${res.minItem.label} (${fmt(res.minItem.score)})`;
+      maxSubj.textContent = `${res.maxItem.label} (${fmt(res.maxItem.score)})`;
+      tipText.textContent = `${res.tips[0]} ${res.tips[1]}`;
+
+      // table
+      scoreTbody.innerHTML = "";
+      const minScore = res.minItem.score;
+      const maxScore = res.maxItem.score;
+
+      res.items.forEach(it=>{
+        const tr = document.createElement("tr");
+        if(it.score === minScore) tr.classList.add("lowRow");
+        if(it.score === maxScore) tr.classList.add("goodRow");
+        let mark = "—";
+        if(it.score === minScore) mark = "⚠️ Cần cải thiện";
+        else if(it.score === maxScore) mark = "✨ Mạnh nhất";
+        tr.innerHTML = `<td>${it.label}${state.useWeight && it.weight===2 ? " <span class='hint'>(x2)</span>" : ""}</td>
+                        <td><b>${fmt(it.score)}</b></td>
+                        <td>${mark}</td>`;
+        scoreTbody.appendChild(tr);
+      });
+
+      // chart
+      drawChart(res.items);
+      chartHint.textContent = `Cập nhật lúc ${res.time}`;
+
+      // history
+      pushHistory(res);
+      renderHistory();
+
+      setButtonState();
+    }
+
+    function drawChart(items){
+      const W = chartCanvas.width;
+      const H = chartCanvas.height;
+
+      // clear
+      ctx.clearRect(0,0,W,H);
+
+      const padding = {l:50, r:20, t:20, b:42};
+      const innerW = W - padding.l - padding.r;
+      const innerH = H - padding.t - padding.b;
+
+      // axes
+      ctx.save();
+      ctx.strokeStyle = "rgba(15,23,42,.18)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padding.l, padding.t);
+      ctx.lineTo(padding.l, padding.t + innerH);
+      ctx.lineTo(padding.l + innerW, padding.t + innerH);
+      ctx.stroke();
+
+      // y ticks 0..10
+      ctx.fillStyle = "rgba(15,23,42,.65)";
+      ctx.font = "12px system-ui";
+      for(let i=0;i<=10;i+=2){
+        const y = padding.t + innerH - (i/10)*innerH;
+        ctx.strokeStyle = "rgba(15,23,42,.08)";
+        ctx.beginPath();
+        ctx.moveTo(padding.l, y);
+        ctx.lineTo(padding.l + innerW, y);
+        ctx.stroke();
+        ctx.fillText(String(i), 16, y+4);
+      }
+
+      // bars
+      const n = items.length;
+      const gap = 14;
+      const barW = (innerW - gap*(n-1)) / n;
+
+      items.forEach((it, idx)=>{
+        const x = padding.l + idx*(barW+gap);
+        const barH = clamp((it.score/10)*innerH, 0, innerH);
+        const y = padding.t + innerH - barH;
+
+        // gradient
+        const grad = ctx.createLinearGradient(0,y,0,y+barH);
+        grad.addColorStop(0, "rgba(31,60,136,.90)");
+        grad.addColorStop(1, "rgba(244,196,48,.75)");
+
+        ctx.fillStyle = grad;
+        roundRect(ctx, x, y, barW, barH, 10);
+        ctx.fill();
+
+        // value label
+        ctx.fillStyle = "rgba(15,23,42,.80)";
+        ctx.font = "12px system-ui";
+        ctx.fillText(fmt(it.score), x + 6, y - 6);
+
+        // x label
+        ctx.fillStyle = "rgba(15,23,42,.70)";
+        ctx.font = "12px system-ui";
+        const label = it.label.replace("Tiếng ","");
+        ctx.save();
+        ctx.translate(x + barW/2, padding.t + innerH + 18);
+        ctx.rotate(-0.25);
+        ctx.textAlign = "center";
+        ctx.fillText(label, 0, 0);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r){
+      const rr = Math.min(r, w/2, h/2);
+      ctx.beginPath();
+      ctx.moveTo(x+rr, y);
+      ctx.arcTo(x+w, y, x+w, y+h, rr);
+      ctx.arcTo(x+w, y+h, x, y+h, rr);
+      ctx.arcTo(x, y+h, x, y, rr);
+      ctx.arcTo(x, y, x+w, y, rr);
+      ctx.closePath();
+    }
+
+    // ====== HISTORY ======
+    function getHistory(){
+      try{
+        const raw = localStorage.getItem(HISTORY_KEY);
+        if(!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      }catch{ return []; }
+    }
+
+    function setHistory(arr){
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr));
+    }
+
+    function pushHistory(res){
+      const his = getHistory();
+      const payload = {
+        time: res.time,
+        avg: Number(fmt(res.avg)),
+        rank: res.rank,
+        useWeight: res.useWeight,
+        items: res.items.map(x=>({key:x.key,label:x.label,score:Number(fmt(x.score))}))
+      };
+      his.unshift(payload);
+      setHistory(his.slice(0,5));
+    }
+
+    function renderHistory(){
+      const his = getHistory();
+      historyList.innerHTML = "";
+      if(his.length === 0){
+        const empty = document.createElement("div");
+        empty.className = "hisItem";
+        empty.innerHTML = `<div class="meta">
+          <div class="sum">Chưa có lịch sử</div>
+          <div class="time">Tính 1 lần là mình sẽ lưu ở đây.</div>
+        </div>`;
+        historyList.appendChild(empty);
+        return;
+      }
+
+      his.forEach((h, idx)=>{
+        const div = document.createElement("div");
+        div.className = "hisItem";
+        const pill = h.useWeight ? "Toán/Văn x2" : "Đồng hệ số";
+        div.innerHTML = `
+          <div class="meta">
+            <div class="sum">${h.rank} — TB ${fmt(h.avg)}</div>
+            <div class="time">${h.time} • ${pill}</div>
+          </div>
+          <div class="row">
+            <button class="btn" data-load="${idx}">Xem lại</button>
+            <span class="pill">#${idx+1}</span>
+          </div>
+        `;
+        historyList.appendChild(div);
+      });
+
+      historyList.querySelectorAll("button[data-load]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          const idx = Number(btn.getAttribute("data-load"));
+          const h = getHistory()[idx];
+          if(!h) return;
+
+          // load inputs
+          SUBJECTS.forEach(s=>{
+            const v = h.items.find(x=>x.key===s.key)?.score;
+            const inp = document.getElementById("in_"+s.key);
+            if(inp){
+              inp.value = (v ?? "");
+              onInput(s.key, inp.value, true);
+            }
+          });
+          state.useWeight = !!h.useWeight;
+          toggleWeight.checked = state.useWeight;
+          setModeLabel();
+          renderResult({
+            items: SUBJECTS.map(s=>({
+              ...s,
+              score: Number(h.items.find(x=>x.key===s.key)?.score ?? 0),
+              w: (state.useWeight ? s.weight : 1)
+            })),
+            avg: h.avg,
+            rank: h.rank,
+            minItem: SUBJECTS.map(s=>({label:s.label, score:Number(h.items.find(x=>x.key===s.key)?.score ?? 0), key:s.key})).sort((a,b)=>a.score-b.score)[0],
+            maxItem: SUBJECTS.map(s=>({label:s.label, score:Number(h.items.find(x=>x.key===s.key)?.score ?? 0), key:s.key})).sort((a,b)=>b.score-a.score)[0],
+            tips: [
+              "Bạn đang xem lại kết quả trong lịch sử.",
+              "Nếu muốn thay điểm, chỉnh ô nhập rồi bấm tính lại."
+            ],
+            time: nowLabel(),
+            useWeight: state.useWeight
+          });
+        });
+      });
+    }
+
+    // ====== EXPORT IMAGE (no external libs) ======
+    // Simple export: use native "toDataURL" by drawing result card into an offscreen canvas via SVG foreignObject (works on most Chromium).
+    async function exportCard(){
+      const node = document.getElementById("resultCard");
+      const rect = node.getBoundingClientRect();
+      const clone = node.cloneNode(true);
+
+      // Wrap in svg
+      const css = [...document.styleSheets].map(ss=>{
+        try{
+          return [...ss.cssRules].map(r=>r.cssText).join("\n");
+        }catch{return ""}
+      }).join("\n");
+
+      const html = `
+        <html xmlns="http://www.w3.org/1999/xhtml">
+          <head><style>${css}</style></head>
+          <body style="margin:0;padding:0;">
+            <div style="width:${Math.ceil(rect.width)}px">
+              ${clone.outerHTML}
+            </div>
+          </body>
+        </html>
+      `;
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(rect.width)}" height="${Math.ceil(rect.height)}">
+          <foreignObject width="100%" height="100%">
+            ${html}
+          </foreignObject>
+        </svg>
+      `;
+
+      const blob = new Blob([svg], {type:"image/svg+xml;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(rect.width * 2);
+        canvas.height = Math.ceil(rect.height * 2);
+        const c = canvas.getContext("2d");
+        c.scale(2,2);
+        c.fillStyle = "#ffffff";
+        c.fillRect(0,0,canvas.width,canvas.height);
+        c.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+
+        const a = document.createElement("a");
+        a.download = "edurank-ket-qua.png";
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        showToast();
+      };
+      img.onerror = ()=>{
+        alert("Xuất ảnh không hỗ trợ trên trình duyệt này. Bạn có thể chụp màn hình card kết quả giúp mình nha.");
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    }
+
+    // ====== EVENTS ======
+    btnCalc.addEventListener("click", ()=>{
+      const res = calc();
+      renderResult(res);
+    });
+
+    btnReset.addEventListener("click", ()=>{
+      SUBJECTS.forEach(s=>{
+        const inp = document.getElementById("in_"+s.key);
+        if(inp) inp.value = "";
+        state.values[s.key] = null;
+        setError(s.key, null);
+      });
+      state.lastResult = null;
+      avgText.textContent = "—";
+      rankBadge.className = "badge mid";
+      rankBadge.textContent = "Chưa tính";
+      avgBar.style.width = "0%";
+      minSubj.textContent = "—";
+      maxSubj.textContent = "—";
+      tipText.textContent = "Nhập điểm rồi bấm tính nha.";
+      scoreTbody.innerHTML = "";
+      ctx.clearRect(0,0,chartCanvas.width,chartCanvas.height);
+      chartHint.textContent = "";
+      setButtonState();
+    });
+
+    btnDemo.addEventListener("click", ()=>{
+      const sample = {
+        toan: 8.6, van: 7.8, anh: 8.2, ly: 6.9, hoa: 7.1, sinh: 7.6, su: 8.0, dia: 7.4
+      };
+      SUBJECTS.forEach(s=>{
+        const inp = document.getElementById("in_"+s.key);
+        if(inp){
+          inp.value = sample[s.key];
+          onInput(s.key, inp.value, true);
+        }
+      });
+      setButtonState();
+    });
+
+    toggleWeight.addEventListener("change", ()=>{
+      state.useWeight = !!toggleWeight.checked;
+      setModeLabel();
+      setButtonState();
+      // If already has result, recalculates for quick feedback
+      const allFilled = SUBJECTS.every(s => isValidScore(state.values[s.key]));
+      const anyError = Object.values(state.errors).some(Boolean);
+      if(allFilled && !anyError){
+        renderResult(calc());
+      }
+    });
+
+    btnClearHistory.addEventListener("click", ()=>{
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+    });
+
+    btnExport.addEventListener("click", exportCard);
+
+    // ====== INIT ======
+    buildForm();
+    setModeLabel();
+    renderHistory();
+    setButtonState();
+  </script>
+</body>
+</html>
